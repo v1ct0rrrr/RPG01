@@ -1,7 +1,15 @@
 public class ConexaoServidorRio {
-    // ERRO: O sistema está instanciando várias conexões simultâneas com o servidor principal!
-    public ConexaoServidorRio() {
+    private static ConexaoServidorRio instancia;
+
+    private ConexaoServidorRio() {
         System.out.println("[REDE] Nova conexão pesada estabelecida com o servidor do Rio de Janeiro...");
+    }
+
+    public static synchronized ConexaoServidorRio getInstance() {
+        if (instancia == null) {
+            instancia = new ConexaoServidorRio();
+        }
+        return instancia;
     }
 
     public void sincronizarDados() {
