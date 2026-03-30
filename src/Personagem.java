@@ -1,33 +1,114 @@
 public class Personagem {
-    private String nome;
-    private String classe;
-    private int nivel;
-    private String statusAtual = "VIVO"; // Pode ser "VIVO", "ATORDOADO" ou "MORTO"
+    private final String nome;
+    private final String classe;
+    private final int nivel;
+    private final boolean temMontariaVoadora;
+    private final boolean companheiroGabi;
+    private final boolean companheiroGigi;
+    private EstadoPersonagem estadoAtual;
 
-    // Atributos secundários
-    private boolean temMontariaVoadora;
-    private boolean companheiroGabi;
-    private boolean companheiroGigi;
-
-    // ERRO 1: Construtor Telescópico. O que significam todos esses trues e falses na chamada?
-    public Personagem(String nome, String classe, int nivel, boolean temMontariaVoadora,
-                      boolean companheiroGabi, boolean companheiroGigi) {
-        this.nome = nome;
-        this.classe = classe;
-        this.nivel = nivel;
-        this.temMontariaVoadora = temMontariaVoadora;
-        this.companheiroGabi = companheiroGabi;
-        this.companheiroGigi = companheiroGigi;
+    private Personagem(Builder builder) {
+        this.nome = builder.nome;
+        this.classe = builder.classe;
+        this.nivel = builder.nivel;
+        this.temMontariaVoadora = builder.temMontariaVoadora;
+        this.companheiroGabi = builder.companheiroGabi;
+        this.companheiroGigi = builder.companheiroGigi;
+        this.estadoAtual = builder.estadoInicial;
     }
 
-    // ERRO 2: O comportamento de ataque está amarrado a condições rígidas de estado.
+    public static Builder builder() {
+        return new Builder();
+    }
+
     public void atacar() {
-        if (statusAtual.equals("VIVO")) {
-            System.out.println(nome + " ataca o inimigo com força total!");
-        } else if (statusAtual.equals("ATORDOADO")) {
-            System.out.println(nome + " está tonto e não consegue atacar!");
-        } else if (statusAtual.equals("MORTO")) {
-            System.out.println("Personagens mortos não atacam.");
+        estadoAtual.atacar(this);
+    }
+
+    public void alterarEstado(EstadoPersonagem novoEstado) {
+        this.estadoAtual = novoEstado;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getClasse() {
+        return classe;
+    }
+
+    public int getNivel() {
+        return nivel;
+    }
+
+    public boolean isTemMontariaVoadora() {
+        return temMontariaVoadora;
+    }
+
+    public boolean isCompanheiroGabi() {
+        return companheiroGabi;
+    }
+
+    public boolean isCompanheiroGigi() {
+        return companheiroGigi;
+    }
+
+    public String getStatusAtual() {
+        return estadoAtual.nome();
+    }
+
+    public static class Builder {
+        private String nome;
+        private String classe;
+        private int nivel;
+        private boolean temMontariaVoadora;
+        private boolean companheiroGabi;
+        private boolean companheiroGigi;
+        private EstadoPersonagem estadoInicial = new EstadoVivo();
+
+        public Builder comNome(String nome) {
+            this.nome = nome;
+            return this;
+        }
+
+        public Builder comClasse(String classe) {
+            this.classe = classe;
+            return this;
+        }
+
+        public Builder comNivel(int nivel) {
+            this.nivel = nivel;
+            return this;
+        }
+
+        public Builder comMontariaVoadora(boolean temMontariaVoadora) {
+            this.temMontariaVoadora = temMontariaVoadora;
+            return this;
+        }
+
+        public Builder comCompanheiroGabi(boolean companheiroGabi) {
+            this.companheiroGabi = companheiroGabi;
+            return this;
+        }
+
+        public Builder comCompanheiroGigi(boolean companheiroGigi) {
+            this.companheiroGigi = companheiroGigi;
+            return this;
+        }
+
+        public Builder comEstadoInicial(EstadoPersonagem estadoInicial) {
+            this.estadoInicial = estadoInicial;
+            return this;
+        }
+
+        public Personagem build() {
+            if (nome == null || nome.isEmpty()) {
+                throw new IllegalStateException("Nome do personagem e obrigatorio.");
+            }
+            if (classe == null || classe.isEmpty()) {
+                throw new IllegalStateException("Classe do personagem e obrigatoria.");
+            }
+            return new Personagem(this);
         }
     }
 }
